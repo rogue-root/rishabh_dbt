@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: bronze_sales
+    description: "This is the bronze layer for sales data."
+    columns:
+      - name: sales_id
+        description: "Unique identifier for each sale."
+      - name: product_id
+        description: "Identifier for the product sold."
+      - name: store_id
+        description: "Identifier for the store where the sale occurred."
+      - name: date_id
+        description: "Identifier for the date of the sale."
+      - name: quantity_sold
+        description: "Number of units sold in the transaction."
+      - name: total_amount
+        description: "Total amount of the sale transaction."
+    config:
+      materialized: table    
