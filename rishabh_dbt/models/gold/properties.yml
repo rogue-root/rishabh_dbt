@@ -1,0 +1,149 @@
+version: 2
+
+models:
+  - name: gold_dim_customer
+    description: "Customer dimension for reporting, keyed by customer_sk."
+    columns:
+      - name: customer_sk
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gold_dim_date
+    description: "Calendar dimension for reporting, keyed by date_sk."
+    columns:
+      - name: date_sk
+        data_tests:
+          - not_null
+          - unique
+      - name: calendar_date
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gold_dim_product
+    description: "Product dimension for reporting, keyed by product_sk."
+    columns:
+      - name: product_sk
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gold_dim_store
+    description: "Store dimension for reporting, keyed by store_sk."
+    columns:
+      - name: store_sk
+        data_tests:
+          - not_null
+          - unique
+
+  - name: gold_fact_sales
+    description: "Sales fact at one row per sales_id, with dimension keys and sales measures."
+    columns:
+      - name: sales_id
+        data_tests:
+          - not_null
+          - unique
+      - name: date_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_date')
+                field: date_sk
+      - name: store_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_store')
+                field: store_sk
+      - name: product_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_product')
+                field: product_sk
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_customer')
+                field: customer_sk
+
+  - name: gold_fact_returns
+    description: "Returns fact at one row per sales_id, enriched with the customer's dimension key."
+    columns:
+      - name: sales_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('gold_fact_sales')
+                field: sales_id
+      - name: customer_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_customer')
+                field: customer_sk
+      - name: date_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_date')
+                field: date_sk
+      - name: store_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_store')
+                field: store_sk
+      - name: product_sk
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('gold_dim_product')
+                field: product_sk
+
+  - name: gold_sales_daily_store
+    description: "Daily sales metrics by store; one row per date_sk and store_sk."
+    columns:
+      - name: sales_count
+        data_tests:
+          - not_null
+      - name: units_sold
+        data_tests:
+          - not_null
+      - name: net_sales
+        data_tests:
+          - not_null
+
+  - name: gold_sales_by_product
+    description: "All-time sales metrics by product; one row per product_sk."
+    columns:
+      - name: product_sk
+        data_tests:
+          - not_null
+          - unique
+      - name: sales_count
+        data_tests:
+          - not_null
+      - name: units_sold
+        data_tests:
+          - not_null
+      - name: net_sales
+        data_tests:
+          - not_null
+
+  - name: gold_returns_summary
+    description: "Returns by return date, store, product, and reason."
+    columns:
+      - name: return_count
+        data_tests:
+          - not_null
+      - name: returned_quantity
+        data_tests:
+          - not_null
+      - name: refund_amount
+        data_tests:
+          - not_null

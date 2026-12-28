@@ -2,22 +2,66 @@ version: 2
 
 models:
   - name: bronze_sales
-    description: "This is the bronze layer for sales data."
+    description: "Raw sales fact copied from the source table."
     columns:
       - name: sales_id
-        description: "Unique identifier for each sale."
+        description: "Unique identifier for each sales record."
         data_tests:
-            - unique
-            - not null
-      - name: product_id
-        description: "Identifier for the product sold."
-      - name: store_id
-        description: "Identifier for the store where the sale occurred."
-      - name: date_id
-        description: "Identifier for the date of the sale."
-      - name: quantity_sold
-        description: "Number of units sold in the transaction."
-      - name: total_amount
-        description: "Total amount of the sale transaction."
-    config:
-      materialized: table    
+          - unique
+          - not_null
+      - name: date_sk
+        description: "Source date dimension key."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_date')
+                field: date_sk
+      - name: store_sk
+        description: "Source store dimension key."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_store')
+                field: store_sk
+      - name: product_sk
+        description: "Source product dimension key."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_product')
+                field: product_sk
+      - name: customer_sk
+        description: "Source customer dimension key."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('bronze_customer')
+                field: customer_sk
+      - name: promotion_sk
+        description: "Promotion key supplied by the source."
+      - name: quantity
+        description: "Units sold in the sales record."
+        data_tests:
+          - not_null
+      - name: unit_price
+        description: "Price per unit before discounts."
+        data_tests:
+          - not_null
+      - name: gross_amount
+        description: "Gross sales amount before discounts."
+        data_tests:
+          - not_null
+      - name: discount_amount
+        description: "Discount applied to the sales record."
+        data_tests:
+          - not_null
+      - name: net_amount
+        description: "Sales amount after discounts."
+        data_tests:
+          - not_null
+      - name: payment_method
+        description: "Payment method recorded by the source."

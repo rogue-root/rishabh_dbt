@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: silver_customer
+    description: "Cleaned customer dimension, retaining the source customer key."
+    columns:
+      - name: customer_sk
+        description: "Source customer surrogate key."
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_code
+        description: "Trimmed customer business code."
+        data_tests:
+          - not_null
+          - unique
+      - name: email
+        description: "Trimmed and lowercased email address."
+
+  - name: silver_date
+    description: "Conformed calendar dimension with the source date key."
+    columns:
+      - name: date_sk
+        description: "Source date surrogate key."
+        data_tests:
+          - not_null
+          - unique
+      - name: calendar_date
+        description: "Calendar date represented by date_sk."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: silver_product
+    description: "Cleaned product dimension, retaining source product and supplier keys."
+    columns:
+      - name: product_sk
+        description: "Source product surrogate key."
+        data_tests:
+          - not_null
+          - unique
+      - name: product_code
+        description: "Trimmed product business code."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: silver_store
+    description: "Cleaned store dimension, retaining the source store key."
+    columns:
+      - name: store_sk
+        description: "Source store surrogate key."
+        data_tests:
+          - not_null
+          - unique
+      - name: store_code
+        description: "Trimmed store business code."
+        data_tests:
+          - not_null
+          - unique
+
+  - name: silver_sales
+    description: "Cleaned sales fact at one row per sales_id."
+    columns:
+      - name: sales_id
+        description: "Unique sales record identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: date_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_date')
+                field: date_sk
+      - name: store_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_store')
+                field: store_sk
+      - name: product_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_product')
+                field: product_sk
+      - name: customer_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_customer')
+                field: customer_sk
+      - name: quantity
+        data_tests:
+          - not_null
+      - name: gross_amount
+        data_tests:
+          - not_null
+      - name: discount_amount
+        data_tests:
+          - not_null
+      - name: net_amount
+        data_tests:
+          - not_null
+
+  - name: silver_returns
+    description: "Cleaned returns fact at one row per returned sales_id."
+    columns:
+      - name: sales_id
+        description: "Sales record associated with the return."
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('silver_sales')
+                field: sales_id
+      - name: date_sk
+        description: "Date key recorded for the return."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_date')
+                field: date_sk
+      - name: store_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_store')
+                field: store_sk
+      - name: product_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_product')
+                field: product_sk
+      - name: returned_qty
+        data_tests:
+          - not_null
+      - name: refund_amount
+        data_tests:
+          - not_null
